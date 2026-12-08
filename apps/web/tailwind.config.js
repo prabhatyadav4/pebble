@@ -6,12 +6,14 @@ export default {
       colors: {
         ink: '#222222',
         pencil: '#666666',
+        stone: '#8a8a86',
+        mist: '#c4c4bf',
         shade: '#ebebe8',
         paper: '#fafaf8',
       },
       fontFamily: {
-        heading: ['Fraunces', 'Georgia', 'serif'],
-        sans: ['DM Sans', 'Arial', 'sans-serif'],
+        heading: ['Fraunces Variable', 'Fraunces', 'Georgia', 'serif'],
+        sans: ['DM Sans Variable', 'DM Sans', 'Arial', 'sans-serif'],
       },
     },
   },

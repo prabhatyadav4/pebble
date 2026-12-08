@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  font-family: 'DM Sans', Arial, sans-serif;
+  font-family: 'DM Sans Variable', 'DM Sans', Arial, sans-serif;
   color: #222222;
   background: #fafaf8;
   font-synthesis: none;
@@ -14,4 +14,40 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.sketch-transition {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.sketch-transition:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.sketch-transition:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.sketch-focus-preview {
+  outline: 2px solid #222222;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

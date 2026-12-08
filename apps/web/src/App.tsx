@@ -1,47 +1,239 @@
-import { useQuery } from '@tanstack/react-query';
-import { Link, Route, Routes } from 'react-router-dom';
-import { apiClient } from './api/client';
+import { useState } from 'react';
+import {
+  Link,
+  NavLink,
+  Outlet,
+  Route,
+  Routes,
+  useNavigate,
+} from 'react-router-dom';
+import { authErrorMessage } from './api/auth-client';
+import { useAuth } from './auth/AuthContext';
+import { ProtectedRoute } from './auth/ProtectedRoute';
+import { SketchCard } from './design-system/SketchCard';
+import { SketchDivider } from './design-system/SketchDivider';
+import { SketchButton } from './design-system/SketchButton';
+import { SketchTag } from './design-system/SketchTag';
+import { Pebble } from './design-system/Pebble';
+import { DesignSystemPage } from './pages/DesignSystemPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { SetPinPage } from './pages/SetPinPage';
 
-function HomePage() {
-  const health = useQuery({
-    queryKey: ['health'],
-    queryFn: apiClient.getHealth,
-  });
+const navigation = [
+  { label: 'Home', to: '/' },
+  { label: 'Pay later', to: '/pay-later' },
+  { label: 'Wallet', to: '/wallet' },
+  { label: 'Contacts', to: '/contacts' },
+  { label: 'Card', to: '/card' },
+];
+
+function AppShell() {
+  const { error: authError, logout, user } = useAuth();
+  const navigate = useNavigate();
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
+  async function handleLogout() {
+    setLogoutError(null);
+    try {
+      await logout();
+      navigate('/login');
+    } catch (error) {
+      setLogoutError(authErrorMessage(error, 'We could not sign you out.'));
+    }
+  }
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-4xl font-semibold text-ink">Pebble</h1>
-      <p className="mt-3 text-pencil">Application scaffold</p>
-      <p className="mt-8 text-sm text-pencil" role="status">
-        {health.isPending
-          ? 'Checking API…'
-          : health.isError
-            ? 'API unavailable'
-            : `API status: ${health.data.status}`}
-      </p>
-      <Link className="mt-4 inline-block text-ink underline" to="/health">
-        Health
-      </Link>
-    </main>
+    <div className="min-h-screen bg-paper text-ink">
+      <header className="border-b border-shade">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <Link
+            aria-label="Pebble home"
+            className="flex items-center gap-2 rounded-sm font-heading text-2xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            to="/"
+          >
+            <Pebble decorative size={36} />
+            Pebble
+          </Link>
+          <nav
+            aria-label="Primary navigation"
+            className="max-w-full overflow-x-auto"
+          >
+            <ul className="flex min-w-max items-center gap-1">
+              {navigation.map(({ label, to }) => (
+                <li key={to}>
+                  <NavLink
+                    className={({ isActive }) =>
+                      `inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-ink transition-colors hover:bg-shade focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                        isActive ? 'bg-shade' : ''
+                      }`
+                    }
+                    end={to === '/'}
+                    to={to}
+                  >
+                    {label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="flex items-center gap-2">
+            {user ? (
+              <>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ink"
+                  to="/set-pin"
+                >
+                  {user.hasPin ? 'Transaction PIN' : 'Set PIN'}
+                </Link>
+                <SketchButton
+                  className="min-h-10 px-4 py-1 text-sm"
+                  onClick={() => void handleLogout()}
+                  variant="secondary"
+                >
+                  Sign out
+                </SketchButton>
+              </>
+            ) : (
+              <>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-ink"
+                  to="/login"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-medium text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  to="/register"
+                >
+                  Join Pebble
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        {(authError || logoutError) && (
+          <p className="mb-6 text-sm text-ink" role="status">
+            {logoutError ?? authError}
+          </p>
+        )}
+        <Outlet />
+      </main>
+      <footer className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+        <SketchDivider />
+        <p className="pt-4 text-sm text-pencil">
+          A little more human, one Pebble at a time.
+        </p>
+      </footer>
+    </div>
   );
 }
 
-function HealthPage() {
+function HomePage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-3xl font-semibold text-ink">Health check</h1>
-      <Link className="mt-4 inline-block text-ink underline" to="/">
-        Home
+    <div className="space-y-8">
+      <section className="max-w-2xl space-y-4">
+        <SketchTag>Design foundation</SketchTag>
+        <h1 className="font-heading text-4xl font-semibold leading-tight sm:text-5xl">
+          A thoughtful home for Pebble.
+        </h1>
+        <p className="max-w-xl text-lg leading-relaxed text-pencil">
+          This is the app shell. Product flows will be added in later phases.
+        </p>
+        <Link
+          className="inline-flex min-h-11 items-center rounded-full border border-ink px-5 font-medium text-ink transition-colors hover:bg-shade focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          to="/design"
+        >
+          Review the design system
+        </Link>
+      </section>
+      <SketchCard className="max-w-xl">
+        <div className="flex items-center gap-4">
+          <Pebble decorative size={56} />
+          <div>
+            <h2 className="font-heading text-xl font-semibold">
+              Just getting started
+            </h2>
+            <p className="mt-1 text-pencil">
+              No payment or wallet behavior is implemented in this phase.
+            </p>
+          </div>
+        </div>
+      </SketchCard>
+    </div>
+  );
+}
+
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <section className="space-y-4">
+      <SketchTag>Coming later</SketchTag>
+      <h1 className="font-heading text-4xl font-semibold">{title}</h1>
+      <p className="text-pencil">
+        This page is a placeholder; feature behavior is not implemented.
+      </p>
+      <Link
+        className="inline-block min-h-11 pt-2 underline underline-offset-4"
+        to="/design"
+      >
+        Review the design system
       </Link>
-    </main>
+    </section>
   );
 }
 
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/health" element={<HealthPage />} />
+      <Route element={<AppShell />}>
+        <Route index element={<HomePage />} />
+        <Route path="design" element={<DesignSystemPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route
+          path="set-pin"
+          element={
+            <ProtectedRoute>
+              <SetPinPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="pay-later"
+          element={
+            <ProtectedRoute>
+              <PlaceholderPage title="Pay later" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="wallet"
+          element={
+            <ProtectedRoute>
+              <PlaceholderPage title="Wallet" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="contacts"
+          element={
+            <ProtectedRoute>
+              <PlaceholderPage title="Contacts" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="card"
+          element={
+            <ProtectedRoute>
+              <PlaceholderPage title="Card" />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<PlaceholderPage title="Page not found" />} />
+      </Route>
     </Routes>
   );
 }

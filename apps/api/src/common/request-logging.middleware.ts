@@ -9,7 +9,7 @@ export class RequestLoggingMiddleware implements NestMiddleware {
     const startedAt = Date.now();
     response.on('finish', () => {
       this.logger.log(
-        `${request.method} ${request.originalUrl} ${response.statusCode} ${Date.now() - startedAt}ms`,
+        `${request.method} ${request.path} ${response.statusCode} ${Date.now() - startedAt}ms`,
       );
     });
     next();

@@ -1,8 +1,12 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import { validateEnvironment } from './config/environment';
 import { HealthController } from './health/health.controller';
 import { RequestLoggingMiddleware } from './common/request-logging.middleware';
+import { AuthModule } from './auth/auth.module';
+import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
   imports: [
@@ -10,6 +14,18 @@ import { RequestLoggingMiddleware } from './common/request-logging.middleware';
       isGlobal: true,
       envFilePath: '../../.env',
       validate: validateEnvironment,
+    }),
+    PrismaModule,
+    AuthModule,
+    ThrottlerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        throttlers: [{ ttl: 60_000, limit: 10 }],
+        storage: new ThrottlerStorageRedisService(
+          config.getOrThrow<string>('REDIS_URL'),
+        ),
+      }),
     }),
   ],
   controllers: [HealthController],

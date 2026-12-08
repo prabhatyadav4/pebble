@@ -9,11 +9,15 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.1",
     "@pebble/shared": "workspace:*",
     "@tanstack/react-query": "^5.66.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.1.5"
+    "react-router-dom": "^7.1.5",
+    "roughjs": "^4.6.6",
+    "zod": "3.24.1"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.3",

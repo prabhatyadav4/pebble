@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './common/global-exception.filter';
@@ -11,8 +12,10 @@ async function bootstrap(): Promise<void> {
   const config = app.get(ConfigService);
 
   app.use(helmet());
+  app.use(cookieParser());
   app.enableCors({
     origin: config.get<string>('WEB_ORIGIN', 'http://localhost:5173'),
+    credentials: true,
   });
   app.use(requestLogger.use.bind(requestLogger));
   app.useGlobalFilters(new GlobalExceptionFilter());
