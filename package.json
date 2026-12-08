@@ -1,0 +1,25 @@
+{
+  "name": "pebble",
+  "private": true,
+  "packageManager": "pnpm@9.15.5",
+  "scripts": {
+    "dev": "corepack pnpm --filter @pebble/shared build && corepack pnpm --parallel --filter @pebble/api --filter @pebble/web dev",
+    "build": "corepack pnpm --recursive --if-present build",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "corepack pnpm --filter @pebble/shared build && corepack pnpm --recursive --if-present test",
+    "db:generate": "corepack pnpm --filter @pebble/api prisma:generate",
+    "db:migrate": "corepack pnpm --filter @pebble/api prisma:migrate"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.19.0",
+    "eslint": "^9.19.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.18",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.22.0"
+  }
+}
