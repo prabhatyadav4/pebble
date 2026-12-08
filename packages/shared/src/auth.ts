@@ -31,8 +31,15 @@ export const loginInputSchema = z.object({
 
 export const publicUserSchema = z.object({
   id: z.string().min(1),
+  publicId: z
+    .string()
+    .min(12)
+    .max(24)
+    .regex(/^[A-Za-z0-9_-]+$/),
   email: z.string().email(),
   username: z.string().min(3).max(32),
+  displayName: z.string().min(1).max(60),
+  avatar: z.string().url().nullable(),
   role: userRoleSchema,
   status: userStatusSchema,
   createdAt: z.string().datetime(),

@@ -8,6 +8,12 @@ import { RequestLoggingMiddleware } from './common/request-logging.middleware';
 import { AuthModule } from './auth/auth.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { WalletModule } from './wallet/wallet.module';
+import { UsersModule } from './users/users.module';
+import { ContactsModule } from './contacts/contacts.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { TransfersModule } from './transfers/transfers.module';
+import { PaymentRequestsModule } from './payment-requests/payment-requests.module';
+import { TransactionsModule } from './transactions/transactions.module';
 
 @Module({
   imports: [
@@ -19,6 +25,12 @@ import { WalletModule } from './wallet/wallet.module';
     PrismaModule,
     AuthModule,
     WalletModule,
+    UsersModule,
+    ContactsModule,
+    NotificationsModule,
+    TransfersModule,
+    PaymentRequestsModule,
+    TransactionsModule,
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

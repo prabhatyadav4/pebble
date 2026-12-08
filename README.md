@@ -1,6 +1,6 @@
 # Pebble
 
-Pebble is a pnpm monorepo scaffold for a closed-loop virtual Pebble application. PostgreSQL is the source of truth; Redis is reserved for queues, cache, and rate limits. This scaffold intentionally contains no payment or escrow features.
+Pebble is a pnpm monorepo for a closed-loop, virtual Pebble application. Pebbles are not purchasable with real money and cannot be cashed out. PostgreSQL is the source of truth; Redis is reserved for queues, cache, and rate limits.
 
 ## Requirements
 
@@ -53,7 +53,36 @@ stored in PostgreSQL. Passwords and transaction PINs use Argon2id.
 - System wallets (TREASURY, ESCROW_POOL, FEE_BURN) are created by `db:seed`.
   The seed is idempotent. Run `corepack pnpm db:reconcile` to recompute wallet
   balances from entries and check that each ledger transaction balances.
-- Transfers and transaction history are not exposed in this phase.
+
+## Transfers and contacts
+
+- `POST /transfers` requires an `Idempotency-Key` header and the transaction
+  PIN in the request body. It rejects self-payments and checks sufficient funds
+  and the sender's UTC-day limit in the same wallet-locked database transaction.
+- `DAILY_SEND_LIMIT_PEBBLES` defaults to 100,000. Transfer retry keys are scoped
+  to the sender; reusing a key with different payment details is rejected.
+- `GET/PATCH /profile`, `GET /users/search?username=...`, and
+  `GET /users/public/:publicId` expose limited public profile details.
+  `publicId` values are random, generated at registration, and backfilled by
+  migration for existing accounts.
+- `GET/POST /contacts` plus `PATCH/DELETE /contacts/:id` manage saved users.
+  `GET/POST /payment-requests`, `POST /payment-requests/:id/accept`, and
+  `POST /payment-requests/:id/decline`
+  support incoming and outgoing requests. Accepting a request requires a PIN,
+  an idempotency key, and the same send-limit and ledger checks as a transfer.
+- `GET /transactions` uses a descending cursor and supports type, status,
+  date-range, and counterparty filters. Only posted ledger transactions appear;
+  their status is `COMPLETED`.
+- `GET /notifications` and `PATCH /notifications/:id/read` provide in-app
+  notifications. Payment entries and their notifications are committed
+  atomically.
+- A receive QR encodes only the public `https://<app>/pay/<publicId>` link.
+  Camera scanning requires a secure browser context (HTTPS, or localhost);
+  manual public-ID entry is also available.
+
+Set `PUBLIC_APP_URL` to the canonical HTTPS app URL in deployments. The
+`.env.example` localhost values are development defaults and should not be used
+as production origins.
 
 ## Verify the API
 

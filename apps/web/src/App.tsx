@@ -20,12 +20,23 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SetPinPage } from './pages/SetPinPage';
 import { WalletPage } from './pages/WalletPage';
+import { ContactsPage } from './pages/ContactsPage';
+import { MyQrPage } from './pages/MyQrPage';
+import { NotificationsPage } from './pages/NotificationsPage';
+import { ScanPayPage } from './pages/ScanPayPage';
+import { SendPage } from './pages/SendPage';
+import { TransactionsPage } from './pages/TransactionsPage';
 
 const navigation = [
   { label: 'Home', to: '/' },
   { label: 'Pay later', to: '/pay-later' },
   { label: 'Wallet', to: '/wallet' },
   { label: 'Contacts', to: '/contacts' },
+  { label: 'Send', to: '/send' },
+  { label: 'Scan & Pay', to: '/scan-pay' },
+  { label: 'History', to: '/transactions' },
+  { label: 'My QR', to: '/my-qr' },
+  { label: 'Updates', to: '/notifications' },
   { label: 'Card', to: '/card' },
 ];
 
@@ -141,8 +152,8 @@ function HomePage() {
           A thoughtful home for Pebble.
         </h1>
         <p className="max-w-xl text-lg leading-relaxed text-pencil">
-          The wallet is ready. Payment and escrow flows will arrive in later
-          phases.
+          A thoughtful wallet for sending Pebbles, keeping up with people, and
+          making every payment easy to follow.
         </p>
         <Link
           className="inline-flex min-h-11 items-center rounded-full border border-ink px-5 font-medium text-ink transition-colors hover:bg-shade focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -222,7 +233,55 @@ export function App() {
           path="contacts"
           element={
             <ProtectedRoute>
-              <PlaceholderPage title="Contacts" />
+              <ContactsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="send"
+          element={
+            <ProtectedRoute>
+              <SendPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="pay/:publicId"
+          element={
+            <ProtectedRoute>
+              <SendPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="scan-pay"
+          element={
+            <ProtectedRoute>
+              <ScanPayPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="transactions"
+          element={
+            <ProtectedRoute>
+              <TransactionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="my-qr"
+          element={
+            <ProtectedRoute>
+              <MyQrPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="notifications"
+          element={
+            <ProtectedRoute>
+              <NotificationsPage />
             </ProtectedRoute>
           }
         />

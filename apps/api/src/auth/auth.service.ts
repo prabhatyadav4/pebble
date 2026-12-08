@@ -83,6 +83,8 @@ export class AuthService {
           data: {
             email: parsedInput.email,
             username: parsedInput.username,
+            publicId: randomBytes(12).toString('base64url'),
+            displayName: parsedInput.username,
             passwordHash,
           },
           select: PUBLIC_USER_SELECT,
@@ -311,7 +313,6 @@ export class AuthService {
         transaction,
         userId,
         parsedInput.currentPin,
-        new Date(),
       );
       if (attempt.kind !== 'verified') {
         return attempt;
@@ -334,12 +335,7 @@ export class AuthService {
   async verifyPin(userId: string, input: VerifyPinInput): Promise<void> {
     const parsedInput = verifyPinInputSchema.parse(input);
     const result = await this.prisma.$transaction((transaction) =>
-      this.verifyPinInTransaction(
-        transaction,
-        userId,
-        parsedInput.pin,
-        new Date(),
-      ),
+      this.verifyPinInTransaction(transaction, userId, parsedInput.pin),
     );
     this.raisePinAttemptError(result);
   }
@@ -379,7 +375,21 @@ export class AuthService {
     };
   }
 
-  private async verifyPinInTransaction(
+  async verifyPinInTransaction(
+    transaction: Prisma.TransactionClient,
+    userId: string,
+    pin: string,
+  ): Promise<PinAttempt> {
+    const parsedInput = verifyPinInputSchema.parse({ pin });
+    return this.verifyPinAttemptInTransaction(
+      transaction,
+      userId,
+      parsedInput.pin,
+      new Date(),
+    );
+  }
+
+  private async verifyPinAttemptInTransaction(
     transaction: Prisma.TransactionClient,
     userId: string,
     pin: string,
@@ -432,7 +442,7 @@ export class AuthService {
     };
   }
 
-  private raisePinAttemptError(result: PinAttempt): void {
+  raisePinAttemptError(result: PinAttempt): void {
     if (result.kind === 'verified') {
       return;
     }

@@ -6,6 +6,9 @@ export const PUBLIC_USER_SELECT = {
   id: true,
   email: true,
   username: true,
+  publicId: true,
+  displayName: true,
+  avatar: true,
   role: true,
   status: true,
   createdAt: true,
@@ -14,14 +17,26 @@ export const PUBLIC_USER_SELECT = {
 
 export type PublicUserRecord = Pick<
   User,
-  'id' | 'email' | 'username' | 'role' | 'status' | 'createdAt' | 'pinHash'
+  | 'id'
+  | 'email'
+  | 'username'
+  | 'publicId'
+  | 'displayName'
+  | 'avatar'
+  | 'role'
+  | 'status'
+  | 'createdAt'
+  | 'pinHash'
 >;
 
 export function toPublicUser(user: PublicUserRecord): PublicUser {
   return {
     id: user.id,
+    publicId: user.publicId,
     email: user.email,
     username: user.username,
+    displayName: user.displayName,
+    avatar: user.avatar,
     role: user.role,
     status: user.status,
     createdAt: user.createdAt.toISOString(),
