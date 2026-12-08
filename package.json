@@ -10,7 +10,9 @@
     "format:check": "prettier --check .",
     "test": "corepack pnpm --filter @pebble/shared build && corepack pnpm --recursive --if-present test",
     "db:generate": "corepack pnpm --filter @pebble/api prisma:generate",
-    "db:migrate": "corepack pnpm --filter @pebble/api prisma:migrate"
+    "db:migrate": "corepack pnpm --filter @pebble/api prisma:migrate",
+    "db:seed": "corepack pnpm --filter @pebble/api db:seed",
+    "db:reconcile": "corepack pnpm --filter @pebble/api db:reconcile"
   },
   "devDependencies": {
     "@eslint/js": "^9.19.0",

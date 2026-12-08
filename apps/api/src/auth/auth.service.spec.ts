@@ -5,6 +5,7 @@ import argon2 from 'argon2';
 import { AuthService } from './auth.service';
 import { hashRefreshToken } from './auth.utils';
 import type { PrismaService } from '../prisma/prisma.service';
+import type { LedgerService } from '../ledger/ledger.service';
 
 const ARGON_OPTIONS = {
   type: argon2.argon2id,
@@ -37,13 +38,23 @@ function createHarness() {
     pinFailedAttempts: 0,
     pinLockedUntil: null as Date | null,
   };
+  const userCreate = jest.fn(
+    async (args: {
+      data: { email: string; username: string; passwordHash: string };
+    }) => makeUser(args.data),
+  );
   const transaction = {
     $queryRaw: jest.fn(async (): Promise<unknown[]> => [pinRow]),
     user: {
+      create: userCreate,
       update: jest.fn(async ({ data }: { data: Partial<User> }) => {
         Object.assign(pinRow, data);
         return makeUser(pinRow);
       }),
+    },
+    wallet: {
+      create: jest.fn(async () => ({ id: 'user-wallet' })),
+      findUnique: jest.fn(async () => ({ id: 'treasury-wallet' })),
     },
     refreshToken: {
       findUnique: jest.fn(),
@@ -51,11 +62,6 @@ function createHarness() {
       create: jest.fn(),
     },
   };
-  const userCreate = jest.fn(
-    async (args: {
-      data: { email: string; username: string; passwordHash: string };
-    }) => makeUser(args.data),
-  );
   const userFindUnique = jest.fn(async () => makeUser());
   const refreshTokenCreate = jest.fn(async () => undefined);
   const transactionRunner = jest.fn(
@@ -79,15 +85,20 @@ function createHarness() {
   const configMock = {
     get: (_key: string, defaultValue: number) => defaultValue,
   };
+  const ledgerServiceMock = {
+    postInTransaction: jest.fn(async () => ({ id: 'signup-grant' })),
+  };
   const service = new AuthService(
     prismaMock as unknown as PrismaService,
     jwtMock as unknown as JwtService,
     configMock as unknown as ConfigService,
+    ledgerServiceMock as unknown as LedgerService,
   );
 
   return {
     configMock,
     jwtMock,
+    ledgerServiceMock,
     pinRow,
     prismaMock,
     service,
@@ -99,7 +110,7 @@ function createHarness() {
 
 describe('AuthService', () => {
   it('registers a normalized account with an Argon2id password hash', async () => {
-    const { service, userCreate } = createHarness();
+    const { ledgerServiceMock, service, userCreate } = createHarness();
 
     const user = await service.register({
       email: '  Pebble.User@Example.com ',
@@ -114,6 +125,31 @@ describe('AuthService', () => {
     expect(user.email).toBe('pebble.user@example.com');
     expect(user.username).toBe('pebble_user');
     expect(user).not.toHaveProperty('passwordHash');
+    expect(ledgerServiceMock.postInTransaction).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({
+        type: 'SIGNUP_GRANT',
+        idempotencyKey: 'signup-grant:user-id',
+        entries: expect.arrayContaining([
+          expect.objectContaining({
+            counterAccount: 'ISSUANCE_EQUITY',
+            direction: 'DEBIT',
+            amount: 500n,
+          }),
+          expect.objectContaining({
+            walletId: 'treasury-wallet',
+            bucket: 'AVAILABLE',
+            direction: 'DEBIT',
+            amount: 500n,
+          }),
+          expect.objectContaining({
+            bucket: 'BONUS',
+            direction: 'CREDIT',
+            amount: 500n,
+          }),
+        ]),
+      }),
+    );
   });
 
   it('logs in and stores only a hash of the refresh token', async () => {

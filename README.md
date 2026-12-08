@@ -18,6 +18,7 @@ corepack pnpm install
 docker compose up -d
 corepack pnpm db:generate
 corepack pnpm db:migrate
+corepack pnpm db:seed
 corepack pnpm dev
 ```
 
@@ -37,6 +38,22 @@ The web app is available at <http://localhost:5173>. The API listens at <http://
 Access tokens are short-lived and held in web-app memory. Refresh tokens rotate
 in a `Secure`, `HttpOnly`, `SameSite=Lax` cookie; only their SHA-256 hashes are
 stored in PostgreSQL. Passwords and transaction PINs use Argon2id.
+
+## Wallet and ledger
+
+- Registration creates a wallet and credits a 500-Pebble signup grant in the
+  same database transaction. An issuance-equity counter-entry funds Treasury
+  within that balanced transaction; it is not a wallet and has no balance.
+- `GET /wallet` requires a bearer access token. BigInt balances are returned as
+  decimal strings; the denomination breakdown covers available plus bonus
+  Pebbles, while reserved Pebbles are shown separately.
+- The internal ledger service locks wallet rows by ascending wallet ID and
+  writes balanced, idempotent postings. `SPENDABLE` debits consume bonus before
+  available balance. Bonus Pebbles are spendable but not withdrawable.
+- System wallets (TREASURY, ESCROW_POOL, FEE_BURN) are created by `db:seed`.
+  The seed is idempotent. Run `corepack pnpm db:reconcile` to recompute wallet
+  balances from entries and check that each ledger transaction balances.
+- Transfers and transaction history are not exposed in this phase.
 
 ## Verify the API
 

@@ -8,7 +8,9 @@
     "start": "node dist/main.js",
     "test": "jest --runInBand",
     "prisma:generate": "dotenv -e ../../.env -- prisma generate --schema prisma/schema.prisma",
-    "prisma:migrate": "dotenv -e ../../.env -- prisma migrate dev --schema prisma/schema.prisma"
+    "prisma:migrate": "dotenv -e ../../.env -- prisma migrate dev --schema prisma/schema.prisma",
+    "db:seed": "dotenv -e ../../.env -- ts-node src/ledger/seed-system-accounts.ts",
+    "db:reconcile": "dotenv -e ../../.env -- ts-node src/ledger/reconcile.ts"
   },
   "dependencies": {
     "@nest-lab/throttler-storage-redis": "^1.2.0",

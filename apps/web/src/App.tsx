@@ -19,6 +19,7 @@ import { DesignSystemPage } from './pages/DesignSystemPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SetPinPage } from './pages/SetPinPage';
+import { WalletPage } from './pages/WalletPage';
 
 const navigation = [
   { label: 'Home', to: '/' },
@@ -140,7 +141,8 @@ function HomePage() {
           A thoughtful home for Pebble.
         </h1>
         <p className="max-w-xl text-lg leading-relaxed text-pencil">
-          This is the app shell. Product flows will be added in later phases.
+          The wallet is ready. Payment and escrow flows will arrive in later
+          phases.
         </p>
         <Link
           className="inline-flex min-h-11 items-center rounded-full border border-ink px-5 font-medium text-ink transition-colors hover:bg-shade focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -157,7 +159,7 @@ function HomePage() {
               Just getting started
             </h2>
             <p className="mt-1 text-pencil">
-              No payment or wallet behavior is implemented in this phase.
+              Your Pebbles live here, ready for the next phase.
             </p>
           </div>
         </div>
@@ -212,7 +214,7 @@ export function App() {
           path="wallet"
           element={
             <ProtectedRoute>
-              <PlaceholderPage title="Wallet" />
+              <WalletPage />
             </ProtectedRoute>
           }
         />

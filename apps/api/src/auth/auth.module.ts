@@ -5,9 +5,11 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { AccessTokenGuard } from './guards/access-token.guard';
 import { RolesGuard } from './guards/roles.guard';
+import { LedgerModule } from '../ledger/ledger.module';
 
 @Module({
   imports: [
+    LedgerModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -27,6 +29,6 @@ import { RolesGuard } from './guards/roles.guard';
   ],
   controllers: [AuthController],
   providers: [AuthService, AccessTokenGuard, RolesGuard],
-  exports: [AuthService, AccessTokenGuard, RolesGuard],
+  exports: [AuthService, AccessTokenGuard, RolesGuard, JwtModule],
 })
 export class AuthModule {}

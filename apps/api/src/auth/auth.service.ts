@@ -26,6 +26,7 @@ import {
 import argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { LedgerService } from '../ledger/ledger.service';
 import { MAX_PIN_ATTEMPTS, PIN_LOCKOUT_MS } from './auth.constants';
 import type { PinAttempt, SessionWithRefreshToken } from './auth.types';
 import {
@@ -41,6 +42,7 @@ const ARGON_OPTIONS = {
   timeCost: 2,
   parallelism: 1,
 } as const;
+const SIGNUP_GRANT_AMOUNT = 500n;
 
 type LockedPinUser = {
   id: string;
@@ -62,6 +64,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     config: ConfigService,
+    private readonly ledgerService: LedgerService,
   ) {
     this.accessTokenTtlSeconds = config.get<number>(
       'ACCESS_TOKEN_TTL_SECONDS',
@@ -75,13 +78,61 @@ export class AuthService {
     const passwordHash = await argon2.hash(parsedInput.password, ARGON_OPTIONS);
 
     try {
-      const user = await this.prisma.user.create({
-        data: {
-          email: parsedInput.email,
-          username: parsedInput.username,
-          passwordHash,
-        },
-        select: PUBLIC_USER_SELECT,
+      const user = await this.prisma.$transaction(async (transaction) => {
+        const createdUser = await transaction.user.create({
+          data: {
+            email: parsedInput.email,
+            username: parsedInput.username,
+            passwordHash,
+          },
+          select: PUBLIC_USER_SELECT,
+        });
+        const wallet = await transaction.wallet.create({
+          data: { userId: createdUser.id },
+          select: { id: true },
+        });
+
+        const treasury = await transaction.wallet.findUnique({
+          where: { systemAccount: 'TREASURY' },
+          select: { id: true },
+        });
+        if (!treasury) {
+          throw new NotFoundException(
+            'Treasury is not seeded; initialize system accounts before registration.',
+          );
+        }
+
+        await this.ledgerService.postInTransaction(transaction, {
+          type: 'SIGNUP_GRANT',
+          idempotencyKey: `signup-grant:${createdUser.id}`,
+          entries: [
+            // Issue into Treasury, then grant from Treasury, atomically.
+            {
+              counterAccount: 'ISSUANCE_EQUITY',
+              direction: 'DEBIT',
+              amount: SIGNUP_GRANT_AMOUNT,
+            },
+            {
+              walletId: treasury.id,
+              bucket: 'AVAILABLE',
+              direction: 'CREDIT',
+              amount: SIGNUP_GRANT_AMOUNT,
+            },
+            {
+              walletId: treasury.id,
+              bucket: 'AVAILABLE',
+              direction: 'DEBIT',
+              amount: SIGNUP_GRANT_AMOUNT,
+            },
+            {
+              walletId: wallet.id,
+              bucket: 'BONUS',
+              direction: 'CREDIT',
+              amount: SIGNUP_GRANT_AMOUNT,
+            },
+          ],
+        });
+        return createdUser;
       });
       return toPublicUser(user);
     } catch (error) {

@@ -22,3 +22,5 @@ export type {
 } from './auth.js';
 export { healthResponseSchema } from './health.js';
 export type { HealthResponse } from './health.js';
+export { walletSummarySchema } from './wallet.js';
+export type { WalletSummary } from './wallet.js';

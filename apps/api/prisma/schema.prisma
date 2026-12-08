@@ -17,6 +17,38 @@ enum UserStatus {
   SUSPENDED
 }
 
+enum SystemAccount {
+  TREASURY
+  ESCROW_POOL
+  FEE_BURN
+}
+
+enum LedgerTransactionType {
+  SIGNUP_GRANT
+  TRANSFER
+  ESCROW_RESERVE
+  ESCROW_RELEASE
+  ESCROW_REFUND
+  EARN
+  FEE_BURN
+  ADMIN_ADJUST
+}
+
+enum LedgerBucket {
+  AVAILABLE
+  BONUS
+  RESERVED
+}
+
+enum LedgerDirection {
+  DEBIT
+  CREDIT
+}
+
+enum LedgerCounterAccount {
+  ISSUANCE_EQUITY
+}
+
 model User {
   id                String         @id @default(cuid())
   email             String         @unique
@@ -29,6 +61,7 @@ model User {
   pinLockedUntil    DateTime?
   createdAt         DateTime       @default(now())
   refreshTokens     RefreshToken[]
+  wallet            Wallet?
 }
 
 model RefreshToken {
@@ -43,4 +76,44 @@ model RefreshToken {
 
   @@index([userId, revokedAt])
   @@index([userId, expiresAt])
+}
+
+model Wallet {
+  id               String         @id @default(cuid())
+  userId           String?        @unique
+  systemAccount    SystemAccount? @unique
+  availableBalance BigInt         @default(0)
+  bonusBalance     BigInt         @default(0)
+  reservedBalance  BigInt         @default(0)
+  version          Int            @default(0)
+  user             User?          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  entries          LedgerEntry[]
+}
+
+model LedgerTransaction {
+  id             String                @id @default(cuid())
+  type           LedgerTransactionType
+  idempotencyKey String                @unique
+  referenceType  String?
+  referenceId    String?
+  metadata       Json?                 @db.JsonB
+  createdAt      DateTime              @default(now())
+  entries        LedgerEntry[]
+}
+
+model LedgerEntry {
+  id             String                @id @default(cuid())
+  transactionId  String
+  walletId       String?
+  counterAccount LedgerCounterAccount?
+  bucket         LedgerBucket?
+  direction      LedgerDirection
+  amount         BigInt
+  balanceAfter   BigInt?
+  createdAt      DateTime              @default(now())
+  transaction    LedgerTransaction     @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  wallet         Wallet?               @relation(fields: [walletId], references: [id], onDelete: Restrict)
+
+  @@index([walletId, bucket, createdAt])
+  @@index([transactionId])
 }
