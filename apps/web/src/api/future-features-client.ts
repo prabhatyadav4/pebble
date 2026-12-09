@@ -6,6 +6,11 @@ import {
   disputeSchema,
   publicCardSchema,
   rewardClaimResultSchema,
+  rewardGameClaimInputSchema,
+  rewardGameRunSchema,
+  type RewardGameClaimInput,
+  type RewardGameId,
+  type RewardGameRun,
   rewardSummarySchema,
   type AdminDisputeResolutionInput,
   type Dispute,
@@ -22,16 +27,34 @@ export const futureFeaturesClient = {
       return rewardSummarySchema.parse(await request('rewards', accessToken));
     },
 
+    async startGame(
+      accessToken: string,
+      gameId: RewardGameId,
+    ): Promise<RewardGameRun> {
+      return rewardGameRunSchema.parse(
+        await request(
+          `rewards/activities/${encodeURIComponent(gameId)}/start`,
+          accessToken,
+          { method: 'POST' },
+        ),
+      );
+    },
+
     async claim(
       accessToken: string,
-      activityId: string,
+      activityId: RewardGameId,
+      input: RewardGameClaimInput,
       idempotencyKey: string,
     ) {
       return rewardClaimResultSchema.parse(
         await request(
           `rewards/activities/${encodeURIComponent(activityId)}/claim`,
           accessToken,
-          { method: 'POST', idempotencyKey },
+          {
+            method: 'POST',
+            idempotencyKey,
+            body: rewardGameClaimInputSchema.parse(input),
+          },
         ),
       );
     },

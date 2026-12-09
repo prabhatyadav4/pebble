@@ -1,5 +1,10 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type {
+  RewardGameId,
+  RewardGameResult,
+  RewardGameRun,
+} from '@pebble/shared';
 import {
   futureFeaturesClient,
   unavailableFeatureMessage,
@@ -10,11 +15,37 @@ import { PebbleAmount } from '../design-system/PebbleAmount';
 import { SketchButton } from '../design-system/SketchButton';
 import { SketchCard } from '../design-system/SketchCard';
 import { SketchTag } from '../design-system/SketchTag';
+import { RewardGame } from './RewardGame';
+
+function RewardsIntro() {
+  return (
+    <section className="grid items-center gap-5 sm:grid-cols-[1fr_0.7fr]">
+      <div className="space-y-3">
+        <SketchTag>Earn Pebbles</SketchTag>
+        <h1 className="font-heading text-4xl font-semibold">Play and earn</h1>
+        <p className="text-pencil">
+          Complete a game round for 10 bonus Pebbles. You can earn up to 500
+          Pebbles per UTC day. Pebbles are virtual and stay in the app.
+        </p>
+      </div>
+      <img
+        alt="A player earns Pebbles through rewards and gifts."
+        className="mx-auto block h-auto w-full max-w-sm"
+        height={768}
+        src="/pebble-earn.png"
+        width={1024}
+      />
+    </section>
+  );
+}
 
 export function RewardsPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
+  const [activeRun, setActiveRun] = useState<RewardGameRun | null>(null);
+  const [completedResult, setCompletedResult] =
+    useState<RewardGameResult | null>(null);
   const [claimKeys, setClaimKeys] = useState<Record<string, string>>({});
   const rewards = useQuery({
     queryKey: ['rewards', accessToken],
@@ -25,18 +56,47 @@ export function RewardsPage() {
       return futureFeaturesClient.rewards.getSummary(accessToken);
     },
   });
-  const claim = useMutation({
-    mutationFn: ({ activityId, key }: { activityId: string; key: string }) => {
+  const start = useMutation({
+    mutationFn: (gameId: RewardGameId) => {
       if (!accessToken) throw new Error('Your session expired.');
-      return futureFeaturesClient.rewards.claim(accessToken, activityId, key);
+      return futureFeaturesClient.rewards.startGame(accessToken, gameId);
     },
-    onSuccess: async (result) => {
+    onSuccess: (run) => {
+      setActiveRun(run);
+      setCompletedResult(null);
+      setNotice(null);
+    },
+    onError: (error) => setNotice(unavailableFeatureMessage(error)),
+  });
+  const claim = useMutation({
+    mutationFn: ({
+      gameId,
+      runId,
+      result,
+      key,
+    }: {
+      gameId: RewardGameId;
+      runId: string;
+      result: RewardGameResult;
+      key: string;
+    }) => {
+      if (!accessToken) throw new Error('Your session expired.');
+      return futureFeaturesClient.rewards.claim(
+        accessToken,
+        gameId,
+        { runId, result },
+        key,
+      );
+    },
+    onSuccess: async (_result, variables) => {
       setClaimKeys((keys) => {
         const remaining = { ...keys };
-        delete remaining[result.activity.id];
+        delete remaining[variables.runId];
         return remaining;
       });
-      setNotice('Your reward was added.');
+      setActiveRun(null);
+      setCompletedResult(null);
+      setNotice('10 Pebbles were added to your bonus balance.');
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['rewards', accessToken] }),
         queryClient.invalidateQueries({ queryKey: ['wallet', accessToken] }),
@@ -48,56 +108,52 @@ export function RewardsPage() {
     onError: (error) => setNotice(unavailableFeatureMessage(error)),
   });
 
-  async function shareInviteCode() {
-    if (!rewards.data) return;
-    const text = `Join me on Pebble. My invite code is ${rewards.data.inviteCode}.`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ text });
-      } else {
-        await navigator.clipboard.writeText(text);
-      }
-      setNotice('Your invite message is ready to share.');
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-      setNotice(
-        'Sharing is unavailable on this device. You can copy the code below.',
-      );
-    }
+  function claimCompletedRound() {
+    if (!activeRun || !completedResult) return;
+    const key = claimKeys[activeRun.runId] ?? createIdempotencyKey();
+    setClaimKeys((keys) => ({ ...keys, [activeRun.runId]: key }));
+    setNotice(null);
+    claim.mutate({
+      gameId: activeRun.challenge.gameId,
+      runId: activeRun.runId,
+      result: completedResult,
+      key,
+    });
   }
 
   if (rewards.isLoading) {
-    return <p role="status">Gathering your reward details…</p>;
+    return (
+      <div className="space-y-6">
+        <RewardsIntro />
+        <p role="status">Gathering your game rewards…</p>
+      </div>
+    );
   }
   if (rewards.error || !rewards.data) {
     return (
-      <SketchCard className="space-y-3">
-        <h1 className="font-heading text-3xl font-semibold">Earn Pebbles</h1>
-        <p role="alert">
-          {rewards.error
-            ? unavailableFeatureMessage(rewards.error)
-            : 'Reward details are not available.'}
-        </p>
-      </SketchCard>
+      <div className="space-y-6">
+        <RewardsIntro />
+        <SketchCard>
+          <p role="alert">
+            {rewards.error
+              ? unavailableFeatureMessage(rewards.error)
+              : 'Reward details are not available.'}
+          </p>
+        </SketchCard>
+      </div>
     );
   }
 
   return (
     <div className="space-y-8">
-      <section className="space-y-3">
-        <SketchTag>Earn Pebbles</SketchTag>
-        <h1 className="font-heading text-4xl font-semibold">
-          Good things grow
-        </h1>
-        <p className="text-pencil">
-          Invite friends, join small games, and share Pebble. Earned Pebbles
-          stay virtual and can only be used in the app.
-        </p>
-      </section>
+      <RewardsIntro />
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section
+        aria-label="Game reward totals"
+        className="grid gap-4 sm:grid-cols-2"
+      >
         <SketchCard>
-          <p className="text-sm text-pencil">Total Pebbles earned</p>
+          <p className="text-sm text-pencil">Total game rewards</p>
           <PebbleAmount
             className="mt-3"
             size={32}
@@ -105,95 +161,110 @@ export function RewardsPage() {
           />
         </SketchCard>
         <SketchCard>
-          <p className="text-sm text-pencil">Friends invited</p>
-          <p className="mt-3 font-heading text-3xl font-semibold tabular-nums">
-            {rewards.data.invitedCount}
+          <p className="text-sm text-pencil">Earned today (UTC)</p>
+          <PebbleAmount
+            className="mt-3"
+            size={32}
+            value={BigInt(rewards.data.dailyEarned)}
+          />
+          <p className="mt-2 text-sm text-pencil">
+            of {BigInt(rewards.data.dailyLimit).toLocaleString()} Pebbles
           </p>
         </SketchCard>
       </section>
 
-      <SketchCard className="space-y-4">
-        <div>
-          <h2 className="font-heading text-2xl font-semibold">
-            Your invite code
-          </h2>
-          <p className="mt-1 text-pencil">
-            Share it with a friend so they can join Pebble.
+      {activeRun ? (
+        <section aria-labelledby="active-game-title" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2
+              className="font-heading text-2xl font-semibold"
+              id="active-game-title"
+            >
+              Your game round
+            </h2>
+            <SketchButton
+              disabled={claim.isPending}
+              onClick={() => {
+                setActiveRun(null);
+                setCompletedResult(null);
+                setNotice(null);
+              }}
+              variant="secondary"
+            >
+              Leave game
+            </SketchButton>
+          </div>
+          <p className="text-sm text-pencil">
+            Complete the round, then claim its fixed 10-Pebble reward.
           </p>
-        </div>
-        <p className="break-all rounded-xl bg-shade px-4 py-3 font-heading text-xl font-semibold tracking-wider">
-          {rewards.data.inviteCode}
-        </p>
-        <SketchButton
-          onClick={() => void shareInviteCode()}
-          variant="secondary"
-        >
-          Share invite
-        </SketchButton>
-      </SketchCard>
-
-      <section className="space-y-4">
-        <h2 className="font-heading text-2xl font-semibold">Ways to earn</h2>
-        <ul className="grid gap-4 md:grid-cols-2">
-          {rewards.data.activities.map((activity) => (
-            <li key={activity.id}>
-              <SketchCard className="flex h-full flex-col gap-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-pencil">
-                      {activity.kind.toLowerCase()}
-                    </p>
-                    <h3 className="mt-1 font-heading text-xl font-semibold">
-                      {activity.title}
-                    </h3>
-                  </div>
-                  <PebbleAmount
-                    size={20}
-                    value={BigInt(activity.rewardAmount)}
-                  />
-                </div>
-                <p className="flex-1 text-sm text-pencil">
-                  {activity.description}
-                </p>
-                <SketchButton
-                  disabled={activity.status === 'COMPLETED' || claim.isPending}
-                  onClick={() => {
-                    setNotice(null);
-                    const key =
-                      claimKeys[activity.id] ?? createIdempotencyKey();
-                    setClaimKeys((keys) => ({
-                      ...keys,
-                      [activity.id]: key,
-                    }));
-                    claim.mutate({ activityId: activity.id, key });
-                  }}
-                  variant={
-                    activity.status === 'COMPLETED' ? 'secondary' : 'primary'
-                  }
-                >
-                  {activity.status === 'COMPLETED'
-                    ? 'Completed'
-                    : claim.isPending
-                      ? 'Claiming…'
-                      : 'Claim reward'}
-                </SketchButton>
-              </SketchCard>
-            </li>
-          ))}
-        </ul>
-        {rewards.data.activities.length === 0 && (
-          <SketchCard>
-            <p className="text-pencil">
-              No reward activities are available yet.
-            </p>
-          </SketchCard>
-        )}
-      </section>
+          <RewardGame
+            key={activeRun.runId}
+            onComplete={setCompletedResult}
+            onRestart={() => start.mutate(activeRun.challenge.gameId)}
+            run={activeRun}
+          />
+          {completedResult && (
+            <SketchCard className="space-y-3">
+              <p className="text-pencil">
+                Round complete. Your 10 bonus Pebbles are ready.
+              </p>
+              <SketchButton
+                disabled={claim.isPending}
+                onClick={claimCompletedRound}
+              >
+                {claim.isPending ? 'Adding reward…' : 'Claim 10 Pebbles'}
+              </SketchButton>
+            </SketchCard>
+          )}
+        </section>
+      ) : (
+        <section className="space-y-4">
+          <h2 className="font-heading text-2xl font-semibold">Choose a game</h2>
+          <ul className="grid gap-4 md:grid-cols-2">
+            {rewards.data.activities.map((activity) => {
+              const isLimitReached = activity.status === 'DAILY_LIMIT_REACHED';
+              return (
+                <li key={activity.id}>
+                  <SketchCard className="flex h-full flex-col gap-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-heading text-xl font-semibold">
+                          {activity.title}
+                        </h3>
+                        <p className="mt-1 text-sm text-pencil">
+                          {activity.description}
+                        </p>
+                      </div>
+                      <PebbleAmount
+                        size={20}
+                        value={BigInt(activity.rewardAmount)}
+                      />
+                    </div>
+                    <SketchButton
+                      disabled={isLimitReached || start.isPending}
+                      onClick={() => {
+                        setNotice(null);
+                        start.mutate(activity.id);
+                      }}
+                    >
+                      {isLimitReached
+                        ? 'Daily limit reached'
+                        : start.isPending
+                          ? 'Starting…'
+                          : 'Play game'}
+                    </SketchButton>
+                  </SketchCard>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       {notice && (
         <p
           className="rounded-xl bg-shade p-4 text-sm"
-          role={claim.isError ? 'alert' : 'status'}
+          role={claim.isError || start.isError ? 'alert' : 'status'}
         >
           {notice}
         </p>

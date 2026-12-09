@@ -117,12 +117,12 @@ export function ScanPayPage() {
           </p>
         </div>
         <img
-          alt="A buyer scans a Pebble QR code while the escrow keeps the exchange protected."
+          alt="One person scans another person's Pebble QR code with a phone."
           className="mx-auto block h-auto w-full max-w-sm"
-          height={1530}
+          height={768}
           loading="lazy"
-          src="/pebble-scan-pay.webp"
-          width={2720}
+          src="/pebble-scan-and-pay.png"
+          width={1024}
         />
       </section>
       {error && (

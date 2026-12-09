@@ -64,6 +64,22 @@ and a secure reset-token flow are implemented.
   The seed is idempotent. Run `corepack pnpm db:reconcile` to recompute wallet
   balances from entries and check that each ledger transaction balances.
 
+## Game rewards
+
+- `GET /rewards` returns game reward totals and today’s UTC allowance.
+  `POST /rewards/activities/:gameId/start` creates a short-lived game round;
+  `POST /rewards/activities/:gameId/claim` submits its completed result and
+  requires an `Idempotency-Key` header.
+- Memory Match, Pebble Catch, Pattern Tap, and Pebble Sort each award 10 bonus
+  Pebbles for a completed round, up to 500 Pebbles per user per UTC day.
+  The API validates the server-issued round and result, checks the cap while
+  wallet rows are locked, and records each award as a balanced EARN ledger
+  transaction. Client-provided amounts are never accepted.
+- Round checks and minimum durations are basic abuse controls, not tamper-proof
+  anti-cheat. Use authoritative gameplay/timing before production-scale rewards.
+- Apply the new Prisma migration with `corepack pnpm db:migrate`. Invitation
+  and share rewards are not part of this phase.
+
 ## Transfers and contacts
 
 - `POST /transfers` requires an `Idempotency-Key` header and the transaction

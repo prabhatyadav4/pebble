@@ -108,6 +108,11 @@ export {
   publicCardSchema,
   rewardActivitySchema,
   rewardClaimResultSchema,
+  rewardGameChallengeSchema,
+  rewardGameClaimInputSchema,
+  rewardGameIdSchema,
+  rewardGameResultSchema,
+  rewardGameRunSchema,
   rewardSummarySchema,
 } from './future-features.js';
 export type {
@@ -119,5 +124,10 @@ export type {
   DisputeStatus,
   PublicCard,
   RewardActivity,
+  RewardGameClaimInput,
+  RewardGameChallenge,
+  RewardGameId,
+  RewardGameResult,
+  RewardGameRun,
   RewardSummary,
 } from './future-features.js';

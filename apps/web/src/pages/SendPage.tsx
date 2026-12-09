@@ -143,15 +143,24 @@ export function SendPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <section className="space-y-3">
-        <SketchTag>Send Pebbles</SketchTag>
-        <h1 className="font-heading text-4xl font-semibold">
-          A little payment
-        </h1>
-        <p className="text-pencil">
-          Bonus Pebbles are spent first. Your configured daily send limit is
-          checked before every payment.
-        </p>
+      <section className="grid items-center gap-4 sm:grid-cols-[1fr_0.55fr]">
+        <div className="space-y-3">
+          <SketchTag>Send Pebbles</SketchTag>
+          <h1 className="font-heading text-4xl font-semibold">
+            A little payment
+          </h1>
+          <p className="text-pencil">
+            Bonus Pebbles are spent first. Your configured daily send limit is
+            checked before every payment.
+          </p>
+        </div>
+        <img
+          alt="Two people send Pebbles to each other on their phones."
+          className="mx-auto block h-auto w-full max-w-xs"
+          height={768}
+          src="/pebble-send.png"
+          width={1024}
+        />
       </section>
 
       {scannedUser.isLoading && (

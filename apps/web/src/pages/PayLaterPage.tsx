@@ -130,15 +130,24 @@ export function PayLaterPage() {
 
   return (
     <div className="space-y-8">
-      <section className="space-y-3">
-        <SketchTag>Pay Later</SketchTag>
-        <h1 className="font-heading text-4xl font-semibold">
-          A promise held safely
-        </h1>
-        <p className="max-w-2xl text-pencil">
-          Reserve Pebbles until a scheduled date, a handover, or an inspection
-          is complete. Bonus Pebbles are used before available Pebbles.
-        </p>
+      <section className="grid items-center gap-5 sm:grid-cols-[1fr_0.65fr]">
+        <div className="space-y-3">
+          <SketchTag>Pay Later</SketchTag>
+          <h1 className="font-heading text-4xl font-semibold">
+            A promise held safely
+          </h1>
+          <p className="max-w-2xl text-pencil">
+            Reserve Pebbles until a scheduled date, a handover, or an inspection
+            is complete. Bonus Pebbles are used before available Pebbles.
+          </p>
+        </div>
+        <img
+          alt="A buyer and seller arrange a delivery while Pebbles are held securely."
+          className="mx-auto block h-auto w-full max-w-sm"
+          height={768}
+          src="/pebble-pay-later.png"
+          width={1024}
+        />
       </section>
 
       <SketchCard>

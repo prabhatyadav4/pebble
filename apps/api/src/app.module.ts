@@ -15,6 +15,7 @@ import { TransfersModule } from './transfers/transfers.module';
 import { PaymentRequestsModule } from './payment-requests/payment-requests.module';
 import { TransactionsModule } from './transactions/transactions.module';
 import { EscrowsModule } from './escrows/escrows.module';
+import { RewardsModule } from './rewards/rewards.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { EscrowsModule } from './escrows/escrows.module';
     PaymentRequestsModule,
     TransactionsModule,
     EscrowsModule,
+    RewardsModule,
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

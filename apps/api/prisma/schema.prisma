@@ -86,33 +86,42 @@ enum EscrowResolution {
   SPLIT
 }
 
+enum RewardGameId {
+  MEMORY_MATCH
+  PEBBLE_CATCH
+  PATTERN_TAP
+  PEBBLE_SORT
+}
+
 model User {
-  id                String           @id @default(cuid())
-  email             String           @unique
-  username          String           @unique
-  publicId          String           @unique @db.VarChar(24)
-  displayName       String           @db.VarChar(60)
-  avatar            String?          @db.VarChar(2048)
+  id                String             @id @default(cuid())
+  email             String             @unique
+  username          String             @unique
+  publicId          String             @unique @db.VarChar(24)
+  displayName       String             @db.VarChar(60)
+  avatar            String?            @db.VarChar(2048)
   passwordHash      String
-  role              UserRole         @default(USER)
-  status            UserStatus       @default(ACTIVE)
+  role              UserRole           @default(USER)
+  status            UserStatus         @default(ACTIVE)
   pinHash           String?
-  pinFailedAttempts Int              @default(0)
+  pinFailedAttempts Int                @default(0)
   pinLockedUntil    DateTime?
-  createdAt         DateTime         @default(now())
+  createdAt         DateTime           @default(now())
   refreshTokens     RefreshToken[]
   wallet            Wallet?
-  contacts          Contact[]        @relation("ContactOwner")
-  contactOf         Contact[]        @relation("ContactTarget")
+  contacts          Contact[]          @relation("ContactOwner")
+  contactOf         Contact[]          @relation("ContactTarget")
   notifications     Notification[]
-  sentRequests      PaymentRequest[] @relation("PaymentRequester")
-  receivedRequests  PaymentRequest[] @relation("PaymentRecipient")
-  buyerEscrows      Escrow[]         @relation("EscrowBuyer")
-  sellerEscrows     Escrow[]         @relation("EscrowSeller")
+  sentRequests      PaymentRequest[]   @relation("PaymentRequester")
+  receivedRequests  PaymentRequest[]   @relation("PaymentRecipient")
+  buyerEscrows      Escrow[]           @relation("EscrowBuyer")
+  sellerEscrows     Escrow[]           @relation("EscrowSeller")
   escrowEvents      EscrowEvent[]
-  inspectionViews  InspectionView[]
+  inspectionViews   InspectionView[]
   uploadedProofs    InspectionProof[]
-  buyerInspections EscrowInspection[] @relation("InspectionBuyer")
+  buyerInspections  EscrowInspection[] @relation("InspectionBuyer")
+  rewardGameRuns    RewardGameRun[]
+  rewardGameClaims  RewardGameClaim[]
 }
 
 model RefreshToken {
@@ -142,17 +151,18 @@ model Wallet {
 }
 
 model LedgerTransaction {
-  id             String                @id @default(cuid())
-  type           LedgerTransactionType
-  idempotencyKey String                @unique
-  referenceType  String?
-  referenceId    String?
-  metadata       Json?                 @db.JsonB
-  createdAt      DateTime              @default(now())
-  entries        LedgerEntry[]
-  paymentRequest PaymentRequest?       @relation("AcceptedPaymentRequest")
-  escrowReserve  Escrow?               @relation("EscrowReserveTransaction")
-  escrowFinal    Escrow?               @relation("EscrowFinalTransaction")
+  id              String                @id @default(cuid())
+  type            LedgerTransactionType
+  idempotencyKey  String                @unique
+  referenceType   String?
+  referenceId     String?
+  metadata        Json?                 @db.JsonB
+  createdAt       DateTime              @default(now())
+  entries         LedgerEntry[]
+  paymentRequest  PaymentRequest?       @relation("AcceptedPaymentRequest")
+  escrowReserve   Escrow?               @relation("EscrowReserveTransaction")
+  escrowFinal     Escrow?               @relation("EscrowFinalTransaction")
+  rewardGameClaim RewardGameClaim?
 }
 
 model LedgerEntry {
@@ -220,31 +230,31 @@ model Notification {
 }
 
 model Escrow {
-  id                   String             @id @default(cuid())
+  id                   String              @id @default(cuid())
   buyerId              String
   sellerId             String
   mode                 EscrowMode
   amount               BigInt
   feeAmount            BigInt
-  status               EscrowStatus       @default(CREATED)
+  status               EscrowStatus        @default(CREATED)
   scheduledAt          DateTime?
   deliveryDeadline     DateTime?
   cancellationCutoffAt DateTime?
   deliveredAt          DateTime?
   inspectionEndsAt     DateTime?
-  terms                String             @db.VarChar(2000)
-  idempotencyKey       String             @unique
-  reserveTransactionId String?            @unique
-  finalTransactionId   String?            @unique
+  terms                String              @db.VarChar(2000)
+  idempotencyKey       String              @unique
+  reserveTransactionId String?             @unique
+  finalTransactionId   String?             @unique
   resolution           EscrowResolution?
   buyerPercent         Int?
-  resolutionReason     String?            @db.VarChar(280)
-  createdAt            DateTime           @default(now())
-  updatedAt            DateTime           @updatedAt
-  buyer                User               @relation("EscrowBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
-  seller               User               @relation("EscrowSeller", fields: [sellerId], references: [id], onDelete: Restrict)
-  reserveTransaction   LedgerTransaction? @relation("EscrowReserveTransaction", fields: [reserveTransactionId], references: [id], onDelete: Restrict)
-  finalTransaction     LedgerTransaction? @relation("EscrowFinalTransaction", fields: [finalTransactionId], references: [id], onDelete: Restrict)
+  resolutionReason     String?             @db.VarChar(280)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  buyer                User                @relation("EscrowBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller               User                @relation("EscrowSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  reserveTransaction   LedgerTransaction?  @relation("EscrowReserveTransaction", fields: [reserveTransactionId], references: [id], onDelete: Restrict)
+  finalTransaction     LedgerTransaction?  @relation("EscrowFinalTransaction", fields: [finalTransactionId], references: [id], onDelete: Restrict)
   events               EscrowEvent[]
   handoverCredential   HandoverCredential?
   inspection           EscrowInspection?
@@ -272,34 +282,34 @@ model EscrowEvent {
 }
 
 model HandoverCredential {
-  escrowId       String   @id
+  escrowId       String    @id
   tokenHash      String
   pinHash        String
   expiresAt      DateTime
   usedAt         DateTime?
-  failedAttempts Int      @default(0)
+  failedAttempts Int       @default(0)
   lockedUntil    DateTime?
-  createdAt      DateTime @default(now())
-  escrow         Escrow   @relation(fields: [escrowId], references: [id], onDelete: Restrict)
+  createdAt      DateTime  @default(now())
+  escrow         Escrow    @relation(fields: [escrowId], references: [id], onDelete: Restrict)
 
   @@index([expiresAt, usedAt])
 }
 
 model EscrowInspection {
-  id                 String            @id @default(cuid())
-  escrowId           String            @unique
-  buyerId            String
-  expiresAt          DateTime
-  linkTokenHash      String?
-  linkUsedAt         DateTime?
+  id                   String            @id @default(cuid())
+  escrowId             String            @unique
+  buyerId              String
+  expiresAt            DateTime
+  linkTokenHash        String?
+  linkUsedAt           DateTime?
   verificationCodeHash String?
-  codeFailedAttempts Int               @default(0)
-  codeLockedUntil    DateTime?
-  createdAt          DateTime          @default(now())
-  escrow             Escrow            @relation(fields: [escrowId], references: [id], onDelete: Restrict)
-  buyer              User              @relation("InspectionBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
-  proofs             InspectionProof[]
-  views              InspectionView[]
+  codeFailedAttempts   Int               @default(0)
+  codeLockedUntil      DateTime?
+  createdAt            DateTime          @default(now())
+  escrow               Escrow            @relation(fields: [escrowId], references: [id], onDelete: Restrict)
+  buyer                User              @relation("InspectionBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  proofs               InspectionProof[]
+  views                InspectionView[]
 }
 
 model InspectionProof {
@@ -309,7 +319,7 @@ model InspectionProof {
   objectKey    String           @unique
   contentType  String           @db.VarChar(32)
   createdAt    DateTime         @default(now())
-  inspection  EscrowInspection @relation(fields: [inspectionId], references: [id], onDelete: Restrict)
+  inspection   EscrowInspection @relation(fields: [inspectionId], references: [id], onDelete: Restrict)
   uploadedBy   User             @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
 
   @@index([inspectionId, createdAt])
@@ -325,4 +335,34 @@ model InspectionView {
   user         User             @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([inspectionId, viewedAt])
+}
+
+model RewardGameRun {
+  id        String           @id @default(cuid())
+  userId    String
+  gameId    RewardGameId
+  challenge Json             @db.JsonB
+  startedAt DateTime         @default(now())
+  expiresAt DateTime
+  claimedAt DateTime?
+  user      User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  claim     RewardGameClaim?
+
+  @@index([userId, startedAt])
+  @@index([expiresAt])
+}
+
+model RewardGameClaim {
+  id                  String            @id @default(cuid())
+  userId              String
+  runId               String            @unique
+  ledgerTransactionId String            @unique
+  idempotencyKey      String            @unique
+  amount              BigInt            @default(10)
+  createdAt           DateTime          @default(now())
+  user                User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  run                 RewardGameRun     @relation(fields: [runId], references: [id], onDelete: Restrict)
+  ledgerTransaction   LedgerTransaction @relation(fields: [ledgerTransactionId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
 }

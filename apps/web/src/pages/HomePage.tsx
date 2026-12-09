@@ -8,21 +8,29 @@ import { SketchCard } from '../design-system/SketchCard';
 import { SketchTag } from '../design-system/SketchTag';
 
 const shortcuts = [
-  { label: 'Send Pebbles', to: '/send', description: 'Pay someone you know.' },
+  {
+    label: 'Send Pebbles',
+    to: '/send',
+    description: 'Pay someone you know.',
+    illustration: '/pebble-send.png',
+  },
   {
     label: 'Pay Later',
     to: '/pay-later',
     description: 'Set up a protected escrow.',
+    illustration: '/pebble-pay-later.png',
   },
   {
     label: 'Scan & Pay',
     to: '/scan-pay',
     description: 'Scan a Pebble profile QR.',
+    illustration: '/pebble-scan-and-pay.png',
   },
   {
     label: 'Earn Pebbles',
     to: '/rewards',
     description: 'Explore ways to earn.',
+    illustration: '/pebble-earn.png',
   },
 ];
 
@@ -127,7 +135,7 @@ export function HomePage() {
         <h2 className="font-heading text-2xl font-semibold">
           What would you like to do?
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 lg:grid-cols-2">
           {shortcuts.map((shortcut) => (
             <li key={shortcut.to}>
               <Link
@@ -135,10 +143,22 @@ export function HomePage() {
                 to={user ? shortcut.to : '/login'}
               >
                 <SketchCard className="h-full transition-transform hover:-translate-y-0.5">
-                  <h3 className="font-heading text-xl font-semibold">
-                    {shortcut.label}
-                  </h3>
-                  <p className="mt-2 text-pencil">{shortcut.description}</p>
+                  <div className="flex h-full items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="font-heading text-xl font-semibold">
+                        {shortcut.label}
+                      </h3>
+                      <p className="mt-2 text-pencil">{shortcut.description}</p>
+                    </div>
+                    <img
+                      alt=""
+                      className="h-20 w-24 shrink-0 object-contain sm:h-24 sm:w-28"
+                      height={768}
+                      loading="lazy"
+                      src={shortcut.illustration}
+                      width={1024}
+                    />
+                  </div>
                 </SketchCard>
               </Link>
             </li>
