@@ -141,6 +141,29 @@ export function PayLaterPage() {
         </p>
       </section>
 
+      <SketchCard>
+        <div className="flex flex-col items-center gap-4 sm:flex-row">
+          <img
+            alt=""
+            className="h-auto w-32 shrink-0 sm:w-36"
+            height={2048}
+            loading="lazy"
+            src="/pebble-fee-transparency.webp"
+            width={2048}
+          />
+          <div className="space-y-2">
+            <h2 className="font-heading text-xl font-semibold">
+              Clear escrow fees
+            </h2>
+            <p className="text-sm text-pencil">
+              The default fee is 1% (minimum 1 Pebble), taken from the seller’s
+              payout only when an escrow releases. The exact fee appears in the
+              escrow details.
+            </p>
+          </div>
+        </div>
+      </SketchCard>
+
       <SketchCard className="space-y-5">
         <h2 className="font-heading text-2xl font-semibold">
           Create an escrow
@@ -299,10 +322,6 @@ export function PayLaterPage() {
             type="password"
             value={pin}
           />
-          <p className="text-sm text-pencil">
-            The 1% fee (minimum 1 Pebble) is taken from the seller’s payout at
-            release. The exact fee is shown to both sides on the escrow detail.
-          </p>
           <SketchButton
             className="w-full"
             disabled={createEscrow.isPending}

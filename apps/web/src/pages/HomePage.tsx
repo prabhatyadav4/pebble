@@ -146,6 +146,147 @@ export function HomePage() {
         </ul>
       </section>
 
+      {!user && (
+        <>
+          <section className="grid items-center gap-8 md:grid-cols-2">
+            <div className="space-y-4">
+              <SketchTag>A clear four-step flow</SketchTag>
+              <h2 className="font-heading text-3xl font-semibold">
+                How a protected exchange works
+              </h2>
+              <ol className="grid gap-4 sm:grid-cols-2">
+                <li>
+                  <p className="font-heading text-xl font-semibold">01</p>
+                  <h3 className="font-medium">Agree on the terms</h3>
+                  <p className="text-sm text-pencil">
+                    Choose the amount, recipient, and what completes the
+                    exchange.
+                  </p>
+                </li>
+                <li>
+                  <p className="font-heading text-xl font-semibold">02</p>
+                  <h3 className="font-medium">Reserve the Pebbles</h3>
+                  <p className="text-sm text-pencil">
+                    The agreed amount stays reserved while the exchange is
+                    underway.
+                  </p>
+                </li>
+                <li>
+                  <p className="font-heading text-xl font-semibold">03</p>
+                  <h3 className="font-medium">Complete the handover</h3>
+                  <p className="text-sm text-pencil">
+                    Confirm delivery in person or share inspection evidence.
+                  </p>
+                </li>
+                <li>
+                  <p className="font-heading text-xl font-semibold">04</p>
+                  <h3 className="font-medium">Confirm and release</h3>
+                  <p className="text-sm text-pencil">
+                    Release the reserved Pebbles when the agreed conditions are
+                    met.
+                  </p>
+                </li>
+              </ol>
+            </div>
+            <img
+              alt="Four illustrated stages: agreeing, reserving Pebbles, delivery, and releasing the payment."
+              className="mx-auto block h-auto w-full max-w-xl"
+              height={1530}
+              loading="lazy"
+              src="/pebble-escrow-steps.webp"
+              width={2720}
+            />
+          </section>
+
+          <section className="grid items-center gap-8 md:grid-cols-2">
+            <img
+              alt="A balanced scale, signed agreement, and secured vault represent neutral escrow."
+              className="mx-auto block h-auto w-full max-w-sm"
+              height={1752}
+              loading="lazy"
+              src="/pebble-escrow-trust.webp"
+              width={2336}
+            />
+            <div className="space-y-4">
+              <SketchTag>Security, trust, and neutrality</SketchTag>
+              <h2 className="font-heading text-3xl font-semibold">
+                A clear record for both sides
+              </h2>
+              <p className="max-w-xl leading-relaxed text-pencil">
+                Pebbles remain reserved until the agreed escrow step is
+                complete. Both people can follow the status and timeline, with
+                inspection evidence available when that option is chosen.
+              </p>
+            </div>
+          </section>
+
+          <section className="grid items-center gap-8 md:grid-cols-2">
+            <div className="space-y-4">
+              <SketchTag>Who it is for</SketchTag>
+              <h2 className="font-heading text-3xl font-semibold">
+                One thoughtful flow, many kinds of exchange
+              </h2>
+              <ul className="space-y-3 text-pencil">
+                <li>
+                  <span className="font-medium text-ink">
+                    Freelancers and agencies
+                  </span>{' '}
+                  agreeing on work and delivery.
+                </li>
+                <li>
+                  <span className="font-medium text-ink">
+                    Higher-value items
+                  </span>{' '}
+                  where inspection and handover matter.
+                </li>
+                <li>
+                  <span className="font-medium text-ink">
+                    Small-business exchanges
+                  </span>{' '}
+                  with clear terms and delivery steps.
+                </li>
+              </ul>
+            </div>
+            <img
+              alt="Freelance work, valuable goods, and business deliveries shown as escrow use cases."
+              className="mx-auto block h-auto w-full max-w-xl"
+              height={1530}
+              loading="lazy"
+              src="/pebble-use-cases.webp"
+              width={2720}
+            />
+          </section>
+
+          <SketchCard>
+            <div className="grid items-center gap-5 md:grid-cols-[1fr_0.9fr]">
+              <div className="space-y-4">
+                <SketchTag>Ready when you are</SketchTag>
+                <h2 className="font-heading text-3xl font-semibold">
+                  Start your first protected exchange
+                </h2>
+                <p className="text-pencil">
+                  Create a Pebble account and set the terms before you begin.
+                </p>
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-medium text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  to="/register"
+                >
+                  Create account
+                </Link>
+              </div>
+              <img
+                alt="An open vault releases Pebbles between a buyer and seller after a completed exchange."
+                className="mx-auto block h-auto w-full max-w-lg"
+                height={1530}
+                loading="lazy"
+                src="/pebble-escrow-release.webp"
+                width={2720}
+              />
+            </div>
+          </SketchCard>
+        </>
+      )}
+
       {user && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

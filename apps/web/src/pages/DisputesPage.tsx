@@ -20,21 +20,9 @@ export function DisputesPage() {
     },
   });
 
-  if (disputes.isLoading) {
-    return <p role="status">Loading your dispute cases…</p>;
-  }
-  if (disputes.error) {
-    return (
-      <SketchCard className="space-y-3">
-        <h1 className="font-heading text-3xl font-semibold">Dispute support</h1>
-        <p role="alert">{unavailableFeatureMessage(disputes.error)}</p>
-      </SketchCard>
-    );
-  }
-
-  return (
-    <div className="space-y-8">
-      <section className="space-y-3">
+  const introduction = (
+    <section className="grid items-center gap-6 sm:grid-cols-[1fr_0.8fr]">
+      <div className="space-y-3">
         <SketchTag>Fair resolution</SketchTag>
         <h1 className="font-heading text-4xl font-semibold">
           Your dispute cases
@@ -43,7 +31,43 @@ export function DisputesPage() {
           Follow the conversation, share relevant details, and review proposed
           resolutions in one place.
         </p>
-      </section>
+      </div>
+      <img
+        alt="A magnifying glass examines a parcel and agreement during a fair dispute review."
+        className="mx-auto block h-auto w-full max-w-sm"
+        height={1752}
+        loading="lazy"
+        src="/pebble-dispute-review.webp"
+        width={2336}
+      />
+    </section>
+  );
+
+  if (disputes.isLoading) {
+    return (
+      <div className="space-y-8">
+        {introduction}
+        <p role="status">Loading your dispute cases…</p>
+      </div>
+    );
+  }
+  if (disputes.error) {
+    return (
+      <div className="space-y-8">
+        {introduction}
+        <SketchCard className="space-y-3">
+          <h2 className="font-heading text-2xl font-semibold">
+            Dispute support
+          </h2>
+          <p role="alert">{unavailableFeatureMessage(disputes.error)}</p>
+        </SketchCard>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      {introduction}
 
       {disputes.data?.length === 0 && (
         <SketchCard>

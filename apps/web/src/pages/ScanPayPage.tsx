@@ -106,13 +106,24 @@ export function ScanPayPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <section className="space-y-3">
-        <SketchTag>Scan & Pay</SketchTag>
-        <h1 className="font-heading text-4xl font-semibold">Find a Pebble</h1>
-        <p className="text-pencil">
-          Scan a receive code or type the public ID. Camera access is optional.
-        </p>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <section className="grid items-center gap-5 sm:grid-cols-[1fr_0.8fr]">
+        <div className="space-y-3">
+          <SketchTag>Scan & Pay</SketchTag>
+          <h1 className="font-heading text-4xl font-semibold">Find a Pebble</h1>
+          <p className="text-pencil">
+            Scan a receive code or type the public ID. Camera access is
+            optional.
+          </p>
+        </div>
+        <img
+          alt="A buyer scans a Pebble QR code while the escrow keeps the exchange protected."
+          className="mx-auto block h-auto w-full max-w-sm"
+          height={1530}
+          loading="lazy"
+          src="/pebble-scan-pay.webp"
+          width={2720}
+        />
       </section>
       {error && (
         <p className="rounded-xl bg-shade p-4 text-ink" role="alert">
