@@ -47,35 +47,46 @@ export function HomePage() {
 
   return (
     <div className="space-y-10">
-      <section className="max-w-3xl space-y-4">
-        <SketchTag>
-          {user ? 'Your Pebble home' : 'A thoughtful wallet'}
-        </SketchTag>
-        <h1 className="font-heading text-4xl font-semibold leading-tight sm:text-5xl">
-          {user
-            ? `Hello, ${user.displayName}.`
-            : 'A little more human, one Pebble at a time.'}
-        </h1>
-        <p className="max-w-2xl text-lg leading-relaxed text-pencil">
-          Send virtual Pebbles, keep up with people, and make every payment
-          easier to follow.
-        </p>
-        {!user && (
-          <div className="flex flex-wrap gap-3">
-            <Link
-              className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-medium text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              to="/register"
-            >
-              Create account
-            </Link>
-            <Link
-              className="inline-flex min-h-11 items-center rounded-full border border-ink px-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              to="/login"
-            >
-              Sign in
-            </Link>
-          </div>
-        )}
+      <section className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
+        <div className="max-w-3xl space-y-4">
+          <SketchTag>
+            {user ? 'Your Pebble home' : 'A thoughtful wallet'}
+          </SketchTag>
+          <h1 className="font-heading text-4xl font-semibold leading-tight sm:text-5xl">
+            {user
+              ? `Hello, ${user.displayName}.`
+              : 'A little more human, one Pebble at a time.'}
+          </h1>
+          <p className="max-w-2xl text-lg leading-relaxed text-pencil">
+            Send virtual Pebbles, keep up with people, and make every payment
+            easier to follow.
+          </p>
+          {!user && (
+            <div className="flex flex-wrap gap-3">
+              <Link
+                className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-medium text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                to="/register"
+              >
+                Create account
+              </Link>
+              <Link
+                className="inline-flex min-h-11 items-center rounded-full border border-ink px-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                to="/login"
+              >
+                Sign in
+              </Link>
+            </div>
+          )}
+        </div>
+        <div className="mx-auto w-full max-w-2xl">
+          <img
+            alt="A buyer and seller exchanging an item through a secure Pebble escrow."
+            className="block h-auto w-full"
+            height={1530}
+            src="/pebble-escrow-hero.webp"
+            width={2720}
+          />
+        </div>
       </section>
 
       {user && (

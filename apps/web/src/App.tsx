@@ -167,12 +167,30 @@ function AppShell() {
             </Link>
             <div className="flex items-center gap-2">
               {user ? (
-                <Link
-                  className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ink"
+                <NavLink
+                  aria-label="Profile"
+                  className={({ isActive }) =>
+                    `inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-shade focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                      isActive ? 'bg-shade' : ''
+                    }`
+                  }
+                  title="Profile"
                   to="/profile"
                 >
-                  Profile
-                </Link>
+                  <svg
+                    aria-hidden="true"
+                    className="h-6 w-6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.7"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle cx="12" cy="8" r="3.25" />
+                    <path d="M5 20c.7-3.2 3.2-5 7-5s6.3 1.8 7 5" />
+                  </svg>
+                </NavLink>
               ) : (
                 <>
                   <Link
