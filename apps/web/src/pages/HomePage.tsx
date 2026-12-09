@@ -1,0 +1,191 @@
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '../api/client';
+import { phase3Client } from '../api/phase3-client';
+import { useAuth } from '../auth/AuthContext';
+import { PebbleAmount } from '../design-system/PebbleAmount';
+import { SketchCard } from '../design-system/SketchCard';
+import { SketchTag } from '../design-system/SketchTag';
+
+const shortcuts = [
+  { label: 'Send Pebbles', to: '/send', description: 'Pay someone you know.' },
+  {
+    label: 'Pay Later',
+    to: '/pay-later',
+    description: 'Set up a protected escrow.',
+  },
+  {
+    label: 'Scan & Pay',
+    to: '/scan-pay',
+    description: 'Scan a Pebble profile QR.',
+  },
+  {
+    label: 'Earn Pebbles',
+    to: '/rewards',
+    description: 'Explore ways to earn.',
+  },
+];
+
+export function HomePage() {
+  const { accessToken, user } = useAuth();
+  const wallet = useQuery({
+    queryKey: ['wallet', accessToken],
+    enabled: Boolean(accessToken),
+    queryFn: () => {
+      if (!accessToken) throw new Error('Sign in to load your wallet.');
+      return apiClient.getWallet(accessToken);
+    },
+  });
+  const transactions = useQuery({
+    queryKey: ['transactions', accessToken, 'home'],
+    enabled: Boolean(accessToken),
+    queryFn: () => {
+      if (!accessToken) throw new Error('Sign in to load recent activity.');
+      return phase3Client.getTransactions(accessToken, { limit: 5 });
+    },
+  });
+
+  return (
+    <div className="space-y-10">
+      <section className="max-w-3xl space-y-4">
+        <SketchTag>
+          {user ? 'Your Pebble home' : 'A thoughtful wallet'}
+        </SketchTag>
+        <h1 className="font-heading text-4xl font-semibold leading-tight sm:text-5xl">
+          {user
+            ? `Hello, ${user.displayName}.`
+            : 'A little more human, one Pebble at a time.'}
+        </h1>
+        <p className="max-w-2xl text-lg leading-relaxed text-pencil">
+          Send virtual Pebbles, keep up with people, and make every payment
+          easier to follow.
+        </p>
+        {!user && (
+          <div className="flex flex-wrap gap-3">
+            <Link
+              className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-medium text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              to="/register"
+            >
+              Create account
+            </Link>
+            <Link
+              className="inline-flex min-h-11 items-center rounded-full border border-ink px-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              to="/login"
+            >
+              Sign in
+            </Link>
+          </div>
+        )}
+      </section>
+
+      {user && (
+        <SketchCard className="flex flex-wrap items-center justify-between gap-5">
+          <div>
+            <p className="text-sm text-pencil">Available to spend</p>
+            {wallet.data ? (
+              <PebbleAmount
+                className="mt-2"
+                size={36}
+                value={
+                  BigInt(wallet.data.availableBalance) +
+                  BigInt(wallet.data.bonusBalance)
+                }
+              />
+            ) : wallet.isLoading ? (
+              <p className="mt-2 text-pencil" role="status">
+                Gathering your Pebbles…
+              </p>
+            ) : (
+              <p className="mt-2 text-pencil" role="alert">
+                {wallet.error instanceof Error
+                  ? wallet.error.message
+                  : 'Your wallet could not be loaded.'}
+              </p>
+            )}
+          </div>
+          <Link
+            className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ink"
+            to="/wallet"
+          >
+            View wallet
+          </Link>
+        </SketchCard>
+      )}
+
+      <section className="space-y-4">
+        <h2 className="font-heading text-2xl font-semibold">
+          What would you like to do?
+        </h2>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {shortcuts.map((shortcut) => (
+            <li key={shortcut.to}>
+              <Link
+                className="block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                to={user ? shortcut.to : '/login'}
+              >
+                <SketchCard className="h-full transition-transform hover:-translate-y-0.5">
+                  <h3 className="font-heading text-xl font-semibold">
+                    {shortcut.label}
+                  </h3>
+                  <p className="mt-2 text-pencil">{shortcut.description}</p>
+                </SketchCard>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {user && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-heading text-2xl font-semibold">
+              Recent activity
+            </h2>
+            <Link
+              className="min-h-11 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ink"
+              to="/transactions"
+            >
+              Full history
+            </Link>
+          </div>
+          {transactions.isLoading && (
+            <p className="text-pencil" role="status">
+              Loading recent activity…
+            </p>
+          )}
+          {transactions.error && (
+            <p className="text-ink" role="alert">
+              {transactions.error.message}
+            </p>
+          )}
+          {transactions.data?.items.length === 0 && (
+            <SketchCard>
+              <p className="text-pencil">
+                No payments yet. Your activity will appear here.
+              </p>
+            </SketchCard>
+          )}
+          <ul className="space-y-3">
+            {transactions.data?.items.map((item) => (
+              <li key={item.id}>
+                <SketchCard className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-medium">{item.label}</p>
+                    <p className="text-sm text-pencil">
+                      {item.counterparty?.displayName ?? 'Pebble'} ·{' '}
+                      {new Date(item.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <p className="font-heading text-xl font-semibold tabular-nums">
+                    {item.direction === 'INCOMING' ? '+' : '−'}
+                    {item.amount}
+                  </p>
+                </SketchCard>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

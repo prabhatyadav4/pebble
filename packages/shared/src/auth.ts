@@ -21,7 +21,7 @@ const usernameSchema = z
 export const registerInputSchema = z.object({
   email: emailSchema,
   username: usernameSchema,
-  password: z.string().min(12).max(128),
+  password: z.string().min(6).max(128),
 });
 
 export const loginInputSchema = z.object({

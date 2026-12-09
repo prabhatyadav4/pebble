@@ -43,6 +43,40 @@ export async function request(
   return payload;
 }
 
+export async function requestPublic(path: string): Promise<unknown> {
+  const response = await fetch(`${apiBaseUrl}/${path}`, {
+    headers: { Accept: 'application/json' },
+  });
+  const payload: unknown =
+    response.status === 204 ? null : await response.json();
+  if (!response.ok) {
+    throw new PebbleApiError(readErrorMessage(payload), response.status);
+  }
+  return payload;
+}
+
+export async function uploadFile(
+  path: string,
+  accessToken: string,
+  file: File,
+): Promise<unknown> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await fetch(`${apiBaseUrl}/${path}`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: formData,
+  });
+  const payload: unknown = await response.json();
+  if (!response.ok) {
+    throw new PebbleApiError(readErrorMessage(payload), response.status);
+  }
+  return payload;
+}
+
 function readErrorMessage(payload: unknown): string {
   if (typeof payload === 'object' && payload !== null && 'message' in payload) {
     const message = payload.message;

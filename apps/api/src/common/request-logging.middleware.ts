@@ -8,8 +8,12 @@ export class RequestLoggingMiddleware implements NestMiddleware {
   use(request: Request, response: Response, next: NextFunction): void {
     const startedAt = Date.now();
     response.on('finish', () => {
+      const safePath = request.path.replace(
+        /\/handover\/[^/]+/gi,
+        '/handover/[redacted]',
+      );
       this.logger.log(
-        `${request.method} ${request.path} ${response.statusCode} ${Date.now() - startedAt}ms`,
+        `${request.method} ${safePath} ${response.statusCode} ${Date.now() - startedAt}ms`,
       );
     });
     next();

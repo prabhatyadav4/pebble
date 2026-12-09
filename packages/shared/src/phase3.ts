@@ -132,6 +132,7 @@ export const notificationTypeSchema = z.enum([
   'PAYMENT_REQUEST_RECEIVED',
   'PAYMENT_REQUEST_ACCEPTED',
   'PAYMENT_REQUEST_DECLINED',
+  'ESCROW_INSPECTION_LINK',
 ]);
 
 export const notificationSchema = z.object({

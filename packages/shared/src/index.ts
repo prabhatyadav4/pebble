@@ -65,3 +65,59 @@ export type {
   TransferResult,
   UserSearchQuery,
 } from './phase3.js';
+export {
+  createEscrowInputSchema,
+  escrowCreateResponseSchema,
+  escrowEventSchema,
+  escrowIdSchema,
+  escrowListSchema,
+  escrowModeSchema,
+  escrowPinInputSchema,
+  escrowResolutionSchema,
+  escrowSchema,
+  escrowStatusSchema,
+  handoverCredentialsSchema,
+  handoverVerificationInputSchema,
+} from './phase4.js';
+export type {
+  CreateEscrowInput,
+  Escrow,
+  EscrowCreateResponse,
+  EscrowEvent,
+  EscrowMode,
+  EscrowResolution,
+  EscrowStatus,
+  HandoverCredentials,
+} from './phase4.js';
+export {
+  inspectionCodeInputSchema,
+  inspectionRejectInputSchema,
+  inspectionViewSchema,
+} from './phase5.js';
+export type { InspectionView } from './phase5.js';
+export {
+  adminDisputeResolutionInputSchema,
+  disputeMessageInputSchema,
+  disputeMessageSchema,
+  disputeProposalInputSchema,
+  disputeProposalSchema,
+  disputeProposalResponseInputSchema,
+  disputeResolutionSchema,
+  disputeSchema,
+  disputeStatusSchema,
+  publicCardSchema,
+  rewardActivitySchema,
+  rewardClaimResultSchema,
+  rewardSummarySchema,
+} from './future-features.js';
+export type {
+  AdminDisputeResolutionInput,
+  Dispute,
+  DisputeMessage,
+  DisputeProposal,
+  DisputeProposalInput,
+  DisputeStatus,
+  PublicCard,
+  RewardActivity,
+  RewardSummary,
+} from './future-features.js';

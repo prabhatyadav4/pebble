@@ -34,7 +34,7 @@ export function RegisterPage() {
   return (
     <AuthLayout
       description="Create an account to begin using Pebble."
-      title="Make an account"
+      title="Create your account"
     >
       {formError && (
         <p className="text-sm text-ink" role="alert">
@@ -60,10 +60,11 @@ export function RegisterPage() {
         />
         <SketchInput
           autoComplete="new-password"
-          hint="Use at least 12 characters."
+          hint="Use at least 6 characters."
           label="Password"
           onChange={(event) => setPassword(event.target.value)}
           required
+          showPasswordToggle
           type="password"
           value={password}
         />

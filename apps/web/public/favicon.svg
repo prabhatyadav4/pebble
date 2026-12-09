@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="stone" cx="28%" cy="24%" r="80%">
+      <stop offset="0" stop-color="#fafaf8"/>
+      <stop offset=".42" stop-color="#999994"/>
+      <stop offset="1" stop-color="#222"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <ellipse cx="32" cy="48" rx="19" ry="5" fill="#222" opacity=".18" filter="url(#shadow)"/>
+  <ellipse cx="32" cy="32" rx="18" ry="23" fill="url(#stone)" transform="rotate(-12 32 32)"/>
+  <circle cx="23" cy="21" r="1" fill="#fafaf8" opacity=".7"/>
+  <circle cx="27" cy="17" r=".7" fill="#fafaf8" opacity=".5"/>
+  <circle cx="38" cy="42" r=".8" fill="#222" opacity=".55"/>
+</svg>

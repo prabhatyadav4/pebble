@@ -26,9 +26,9 @@ async function reconcile(): Promise<void> {
             },
           }),
           transaction.ledgerEntry.findMany({
-            where: { walletId: { not: null } },
             select: {
               walletId: true,
+              counterAccount: true,
               bucket: true,
               direction: true,
               amount: true,
@@ -89,6 +89,22 @@ async function reconcile(): Promise<void> {
           }
         }
 
+        const issuedPebbles = entries
+          .filter(
+            (entry) =>
+              entry.counterAccount === 'ISSUANCE_EQUITY' &&
+              entry.direction === LedgerDirection.DEBIT,
+          )
+          .reduce((sum, entry) => sum + entry.amount, 0n);
+        const systemPebbles = wallets.reduce(
+          (sum, wallet) =>
+            sum +
+            wallet.availableBalance +
+            wallet.bonusBalance +
+            wallet.reservedBalance,
+          0n,
+        );
+
         const unbalancedTransactions = transactions
           .filter((ledgerTransaction) => {
             const debits = ledgerTransaction.entries
@@ -104,6 +120,9 @@ async function reconcile(): Promise<void> {
         return {
           walletCount: wallets.length,
           ledgerTransactionCount: transactions.length,
+          issuedPebbles: issuedPebbles.toString(),
+          systemPebbles: systemPebbles.toString(),
+          supplyMismatch: issuedPebbles !== systemPebbles,
           walletMismatches,
           unbalancedTransactions,
         };
@@ -113,6 +132,7 @@ async function reconcile(): Promise<void> {
 
     console.log(JSON.stringify(report, null, 2));
     if (
+      report.supplyMismatch ||
       report.walletMismatches.length > 0 ||
       report.unbalancedTransactions.length > 0
     ) {

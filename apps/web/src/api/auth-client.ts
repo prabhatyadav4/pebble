@@ -85,6 +85,9 @@ export function authErrorMessage(
       return error.issues[0].message;
     }
   }
+  if (error instanceof TypeError) {
+    return 'The Pebble API could not be reached. Start the API and try again.';
+  }
   return fallback;
 }
 

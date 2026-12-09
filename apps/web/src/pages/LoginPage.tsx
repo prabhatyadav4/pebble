@@ -74,6 +74,7 @@ export function LoginPage() {
           label="Password"
           onChange={(event) => setPassword(event.target.value)}
           required
+          showPasswordToggle
           type="password"
           value={password}
         />
@@ -90,6 +91,12 @@ export function LoginPage() {
           Create an account
         </Link>
       </p>
+      <Link
+        className="inline-flex min-h-11 items-center text-sm font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ink"
+        to="/forgot-password"
+      >
+        Forgot password?
+      </Link>
     </AuthLayout>
   );
 }

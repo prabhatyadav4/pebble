@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { phase3Client } from '../api/phase3-client';
 import { useAuth } from '../auth/AuthContext';
 import { SketchCard } from '../design-system/SketchCard';
@@ -61,6 +62,15 @@ export function NotificationsPage() {
                   {notification.title}
                 </h2>
                 <p className="mt-1">{notification.body}</p>
+                {notification.type === 'ESCROW_INSPECTION_LINK' &&
+                  typeof notification.data?.escrowId === 'string' && (
+                    <Link
+                      className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4"
+                      to={`/inspection/${encodeURIComponent(notification.data.escrowId)}`}
+                    >
+                      Review inspection
+                    </Link>
+                  )}
                 <p className="mt-2 text-xs text-pencil">
                   {new Date(notification.createdAt).toLocaleString()}
                 </p>

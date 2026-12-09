@@ -10,11 +10,13 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const requestLogger = app.get(RequestLoggingMiddleware);
   const config = app.get(ConfigService);
+  const webOrigin = config.get<string>('WEB_ORIGIN', 'http://localhost:5173');
+  const localWebOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173'];
 
   app.use(helmet());
   app.use(cookieParser());
   app.enableCors({
-    origin: config.get<string>('WEB_ORIGIN', 'http://localhost:5173'),
+    origin: localWebOrigins.includes(webOrigin) ? localWebOrigins : webOrigin,
     credentials: true,
   });
   app.use(requestLogger.use.bind(requestLogger));
